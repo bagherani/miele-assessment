@@ -10,6 +10,7 @@ const config: Config = {
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
   },
+  setupFiles: ["<rootDir>/jest.polyfills.ts"],
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   testEnvironment: "jsdom",
   testPathIgnorePatterns: [
@@ -23,4 +24,19 @@ const config: Config = {
   ],
 };
 
-export default createJestConfig(config);
+const resolvedJestConfig = createJestConfig(config);
+
+const jestConfigs = async (): Promise<Config> => {
+  const finalConfig = await resolvedJestConfig();
+
+  return {
+    ...finalConfig,
+    transformIgnorePatterns: [
+      "/node_modules/(?!.pnpm)(?!(geist|next/dist/client|next/dist/shared/lib|next/src/client|next/src/shared/lib|msw|@mswjs|until-async)/)",
+      "/node_modules[\\\\/]\\.pnpm[\\\\/](?!(geist|next\\+dist\\+client|next\\+dist\\+shared\\+lib|next\\+src\\+client|next\\+src\\+shared\\+lib|msw|@mswjs|until-async)@)(?!.*node_modules[\\\\/](geist|next[\\\\/]dist[\\\\/]client|next[\\\\/]dist[\\\\/]shared[\\\\/]lib|next[\\\\/]src[\\\\/]client|next[\\\\/]src[\\\\/]shared[\\\\/]lib|msw|@mswjs|until-async)[\\\\/])",
+      "^.+\\.module\\.(css|sass|scss)$",
+    ],
+  };
+};
+
+export default jestConfigs
